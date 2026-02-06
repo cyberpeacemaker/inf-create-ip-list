@@ -1,0 +1,14 @@
+#
+- white-list by resolve domain
+- black-list subtract white-list
+- print connection with white list (domain, reason)
+- observe how white list dns resolve work (packet analysis)
+- check 'temp' white-list
+- 142.250.0.0 (google?)
+- 203.69.138 (microsoft?)
+- suspicous ip monitor (before block them)
+#
+- dns catch constrcuted to assist with white-list
+- optimze dns catch
+- Dir existed check
+- change `MIN_IPS_FOR_CIDR` larger to observe more unique ips.
