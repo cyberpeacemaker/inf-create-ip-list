@@ -4,7 +4,7 @@ from pathlib import Path
 
 # Setup paths
 BASE = Path(__file__).resolve().parent.parent
-OUTPUT_DIR = BASE / "logs"
+OUTPUT_DIR = BASE / "data"
 OUTPUT_DIR.mkdir(exist_ok=True)
 LOG_FILE = OUTPUT_DIR / "dns_cache_master.csv"
 

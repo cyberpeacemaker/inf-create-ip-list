@@ -1,13 +1,11 @@
 #
-- white-list by resolve domain
-- black-list subtract white-list
+- use dns_cache_master as white-list
 - print connection with white list (domain, reason)
+- monitor **any** tcp attempt
 - observe how white list dns resolve work (packet analysis)
-- check 'temp' white-list
-- 142.250.0.0 (google?)
-- 203.69.138 (microsoft?)
-- suspicous ip monitor (before block them)
+
 #
+- folder path optimize?
 - dns catch constrcuted to assist with white-list
 - optimze dns catch
 - Dir existed check
