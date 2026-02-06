@@ -1,10 +1,12 @@
 #
+- print colorful output
 - use dns_cache_master as white-list
 - print connection with white list (domain, reason)
-- monitor **any** tcp attempt
+- user confirmation before block ip
 - observe how white list dns resolve work (packet analysis)
 
 #
+- monitor **any** tcp attempt
 - folder path optimize?
 - dns catch constrcuted to assist with white-list
 - optimze dns catch

@@ -2,7 +2,7 @@ import psutil
 import csv
 from pathlib import Path
 
-BASE = Path(__file__).resolve().parent.parent
+BASE = Path(__file__).resolve().parent.parent / "data"
 INPUT_FILE = BASE / "ip-black-list-raw.txt"
 WHITELIST_CSV = BASE / "ip-white-list-raw.csv"
 
@@ -41,11 +41,9 @@ def update_ip_log(input_path=None):
                 process_name = "Unknown"
 
             ip = conn.raddr.ip
-            
-            # Print everything to console for visibility
             print(f"{process_name:<20} | {ip:<15} | {conn.status}")
 
-            # Only add to potential blacklist if NOT in whitelist
+            # Whitelist exclusion
             if ip not in whitelist:
                 current_ips.add(ip)
 
