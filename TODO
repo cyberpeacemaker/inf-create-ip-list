@@ -1,5 +1,6 @@
 #
 - avoid accententally misconfused the `_inf_create_ip_white_list.py` and `_inf_create_ip_black_list.py`
+- white_list_mannual or **Windows NCSI (Network Connectivity Status Indicator)** (ipconfig /displaydns)
 - print colorful output
 - print connection with white list (domain, reason)
 - user confirmation before block ip
@@ -7,7 +8,6 @@
 - "199.232.214.172"? # TODO : keep WHITE_MASTER remmain (now will be subtracted by exclusion)
 
 #
-- **Windows NCSI (Network Connectivity Status Indicator)**
 - monitor **any** tcp attempt
 - folder path optimize?
 - dns catch constrcuted to assist with white-list

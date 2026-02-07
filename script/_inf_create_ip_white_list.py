@@ -8,6 +8,7 @@ PATH_DATA = Path(__file__).resolve().parent.parent / "data"
 PATH_DNS_MASTER = PATH_DATA / "dns-cache-master.csv"
 PATH_WHITE_MASTER = PATH_DATA / "ip-white-list-master.csv"
 PATH_WHITE_EXCLUSION = PATH_DATA / "ip-white-list-exclusion.csv"
+PATH_WHITE_MANNUAL = PATH_DATA / "ip-white-list-mannual.csv"
 PATH_BLACK_MASTER = PATH_DATA / "ip-black-list-master.txt"
 PATH_BLACK_MANNUAL = PATH_DATA / "ip-black-list-mannual.txt"
 XML_FILE = PATH_DATA / "profile-white.xml" 
@@ -115,11 +116,11 @@ def update_dns_master():
     
 def update_white_master(dns_master):
     """
-    Build ip-white-list-master.csv from dns-cache-master.csv
-    Rule:
-      - Only include A records (RecordType == 1)
-      - Exclude IPs listed in ip-white-list-exclusion.csv
-      - Output: [Reason (DNS Entry), IP]
+    Build ip-white-list-master.csv from:
+      - dns-cache-master.csv (A records only)
+      - minus ip-white-list-exclusion.csv
+      - plus ip-white-list-mannual.csv (manual overrides)
+    Output: [Reason, IP]
     """
 
     # -----------------------------
@@ -130,40 +131,55 @@ def update_white_master(dns_master):
     if PATH_WHITE_EXCLUSION.exists():
         with PATH_WHITE_EXCLUSION.open("r", newline="", encoding="utf-8") as f:
             reader = csv.reader(f)
-            next(reader, None)  # skip header
+            next(reader, None)
             for row in reader:
-                if row:
-                    excluded_ips.add(row[1])
+                if len(row) >= 2:
+                    excluded_ips.add(row[1].strip())
 
     # -----------------------------
-    # 2. Build whitelist candidates
+    # 2. Build whitelist from DNS
     # -----------------------------
     white_records = {}
 
     for row in dns_master:
-        # TODO WHY?
         if len(row) < 4:
             continue
 
         entry, record_type, data, _ttl = row
 
-        # TODO: Only A records, Right now
+        # Only A records
         if str(record_type) != "1":
             continue
 
-        ip = data
+        ip = data.strip()
 
-        # Skip excluded IPs
         if ip in excluded_ips:
             continue
 
-        # Deduplicate by IP (keep first reason)
-        # TODO 
+        # Deduplicate by IP (first DNS reason wins for now)
         if ip not in white_records:
             white_records[ip] = entry
 
     # -----------------------------
-    # 3. Write white list master
+    # 3. Merge manual whitelist (OVERRIDE)
+    # -----------------------------
+    if PATH_WHITE_MANNUAL.exists():
+        with PATH_WHITE_MANNUAL.open("r", newline="", encoding="utf-8") as f:
+            reader = csv.reader(f)
+            next(reader, None)
+            for row in reader:
+                if len(row) >= 2:
+                    reason = row[0].strip()
+                    ip = row[1].strip()
+
+                    if ip in excluded_ips:
+                        continue
+
+                    # Manual always wins
+                    white_records[ip] = reason
+
+    # -----------------------------
+    # 4. Write master whitelist
     # -----------------------------
     with PATH_WHITE_MASTER.open("w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
@@ -179,6 +195,7 @@ def update_white_master(dns_master):
 
 
 
+
 if __name__ == "__main__":
     # 1. update dns-catch-master with current dns cache 
     dns_master = update_dns_master()
@@ -187,6 +204,7 @@ if __name__ == "__main__":
     # Mannualy update ip-white-list-exclusion
 
     # 2. update ip-white-list-master with [dns-catch-master - ip-white-list-exclusion]
+    # TODO: [dns-catch-master - ip-white-list-exclusion + ip-white-list-mannual]
     white_master = update_white_master(dns_master)
 
     # 4. recreate simplewall profile with ip-white-list-master
