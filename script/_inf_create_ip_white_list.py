@@ -16,57 +16,44 @@ USER_ITEM_NAME = "white"
 
 def create_simplewall_profile_white_list(white_master):
 
-    # (form file) Step 1: Read IPs/CIDRs 
-    # all_entries = []
-    # for line in Path(input_file).read_text().splitlines():
-    #     line = line.strip()
-    #     if not line or line.startswith("#"):
-    #         continue
-    #     all_entries.append(line)
     # Step 1: Read IPs from white_master
-    if isinstance(white_master, dict):
-        all_entries = sorted(white_master.keys())
-    else:
-        raise TypeError("white_master must be dict {ip: reason}")
+    all_entries = sorted(white_master.keys())
 
     # Step 2: Load existing XML
     tree = ET.parse(XML_FILE)
     root = tree.getroot()
 
-    # Step 3: Find <rules_custom> element
+    # Step 3: Find or create <rules_custom>
     rules_custom = root.find("rules_custom")
     if rules_custom is None:
-        # If it doesn't exist, create it
         rules_custom = ET.SubElement(root, "rules_custom")
 
-    # Step 4: Remove all existing suspicious_* items
+    # Step 4: Remove old USER items
     for item in list(rules_custom.findall("item")):
         if item.attrib.get("name", "").startswith(f"{USER_ITEM_NAME}_"):
             rules_custom.remove(item)
 
     # Step 5: Add new items
     for i in range(0, len(all_entries), GROUP_SIZE):
-        chunk = all_entries[i:i+GROUP_SIZE]
-        item_name = f"{USER_ITEM_NAME}_{i // GROUP_SIZE + 1}"
-        ip_list = ";".join(chunk)
+        chunk = all_entries[i:i + GROUP_SIZE]
         ET.SubElement(
             rules_custom,
             "item",
-            name=item_name,
-            rule=ip_list,
+            name=f"{USER_ITEM_NAME}_{i // GROUP_SIZE + 1}",
+            rule=";".join(chunk),
             protocol="6",
-            apps="C:\program files (x86)\microsoft\edge\application\msedge.exe",
+            apps=r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
             is_enabled="true"
         )
 
-    # Step 6: Pretty-print helper
+    # Step 6: Pretty print
     def indent(elem, level=0):
-        i = "\n" + level*"    "
+        i = "\n" + level * "    "
         if len(elem):
             if not elem.text or not elem.text.strip():
                 elem.text = i + "    "
             for child in elem:
-                indent(child, level+1)
+                indent(child, level + 1)
             if not child.tail or not child.tail.strip():
                 child.tail = i
         if level and (not elem.tail or not elem.tail.strip()):
@@ -74,12 +61,12 @@ def create_simplewall_profile_white_list(white_master):
 
     indent(root)
 
-    # Step 7: Write back to XML file
+    # Step 7: Write file
     tree.write(XML_FILE, encoding="utf-8", xml_declaration=True)
 
-    print(f"Success! Output at: {XML_FILE}")
-    print(f"Done! {len(all_entries)} IPs grouped into {len(all_entries)//GROUP_SIZE + (1 if len(all_entries)%GROUP_SIZE else 0)} new items.")
-
+    group_count = (len(all_entries) + GROUP_SIZE - 1) // GROUP_SIZE
+    print(f"Success! {len(all_entries)} IPs → {group_count} rules")
+    print(f"Output File: {XML_FILE}")
 
 def update_dns_master():
     # 1. Fetch current DNS Cache via WMI
@@ -107,6 +94,7 @@ def update_dns_master():
         key = (record.Entry.lower(), record.Data.lower())
         if key not in master_records:
             new_count += 1
+            print(f"{key}")
         
         # This will update the TTL to the most recent capture
         master_records[key] = [record.Entry, record.Type, record.Data, record.TimeToLive]
@@ -202,7 +190,5 @@ if __name__ == "__main__":
     white_master = update_white_master(dns_master)
 
     # 4. recreate simplewall profile with ip-white-list-master
-    #create_simplewall_profile_white_list(white_master)
+    create_simplewall_profile_white_list(white_master)
 
-
-    what do you think? i'm still lacking read white_master

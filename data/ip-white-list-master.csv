@@ -62,6 +62,7 @@ storage.googleapis.com,142.250.66.91
 lh3.googleusercontent.com,142.250.77.1
 content.googleapis.com,142.250.77.10
 clients6.google.com,142.250.77.14
+www.gstatic.com,142.250.77.3
 www.google.com,142.251.150.119
 www.google.com,142.251.151.119
 www.google.com,142.251.152.119
@@ -126,6 +127,7 @@ avatar.iran.liara.run,185.208.182.250
 ctldl.windowsupdate.com,199.232.210.172
 ctldl.windowsupdate.com,199.232.214.172
 tas02.sls.update.microsoft.com,20.165.94.63
+mobile.events.data.microsoft.com,20.189.173.17
 mobile.events.data.microsoft.com,20.189.173.25
 mobile.events.data.microsoft.com,20.189.173.7
 login.live.com,20.190.141.32
@@ -148,6 +150,7 @@ login.live.com,20.190.166.67
 login.live.com,20.190.166.68
 nav-edge.smartscreen.microsoft.com,20.210.166.59
 github.com,20.27.177.113
+api.github.com,20.27.177.116
 www.bing.com,203.69.138.103
 www.bing.com,203.69.138.104
 www.bing.com,203.69.138.105
@@ -166,6 +169,7 @@ www.bing.com,203.69.138.50
 www.bing.com,203.69.138.51
 www.bing.com,203.69.138.53
 www.bing.com,203.69.138.56
+www.bing.com,203.69.138.60
 www.bing.com,203.69.138.61
 www.bing.com,203.69.138.89
 developers.redhat.com,203.69.138.9
