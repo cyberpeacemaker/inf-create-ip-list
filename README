@@ -1,3 +1,11 @@
+# white list
+`script/_inf_create_ip_white_list.py`
+檢查白名單
+
+# black list
+`script/_inf_create_ip_black_list.py``
+蒐集黑名單
+
 #  worth futher investigation
 104.26.12.38
 142.250.204.35
