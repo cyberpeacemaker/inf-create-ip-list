@@ -85,7 +85,7 @@ recaptcha.net,108.177.125.94
 fonts.googleapis.com,108.177.125.95
 accounts.google.com.tw,108.177.97.94
 fs.microsoft.com,118.214.252.115
-crl3.digicert.com,118.214.255.18
+cacerts.digicert.com,118.214.255.18
 default.exp-tas.com,13.107.13.93
 my.microsoftpersonalcontent.com,13.107.137.11
 my.microsoftpersonalcontent.com,13.107.139.11
@@ -96,7 +96,7 @@ c.msn.com,13.107.246.73
 default.exp-tas.com,13.107.5.93
 m365.cloud.microsoft,13.107.6.156
 turing-writingassistance.edge.microsoft.com,13.107.6.158
-clientstream.launchdarkly.com,13.248.151.210
+
 browser.events.data.microsoft.com,13.69.109.130
 browser.pipe.aria.microsoft.com,13.69.239.72
 mobile.events.data.microsoft.com,13.89.179.14
@@ -145,7 +145,9 @@ storage.googleapis.com,142.250.66.91
 lh3.googleusercontent.com,142.250.77.1
 content.googleapis.com,142.250.77.10
 accounts.youtube.com,142.250.77.14
+storage.googleapis.com,142.250.77.27
 www.gstatic.com,142.250.77.3
+www.google.com,142.250.77.4
 mail-ads.google.com,142.250.77.5
 www.google.com,142.251.150.119
 www.google.com,142.251.151.119
@@ -166,6 +168,7 @@ stats.g.doubleclick.net,142.251.170.157
 www.googletagmanager.com,142.251.170.97
 usage.trackjs.com,148.113.163.172
 usage.trackjs.com,148.113.163.217
+launchdarkly.com,15.197.167.90
 match.adsrvr.org,15.197.193.217
 clientstream.launchdarkly.com,15.197.213.252
 capture.trackjs.com,15.235.42.36
@@ -320,6 +323,8 @@ www.msftconnecttest.com,203.69.81.58
 rr1---sn-q4flrnee.googlevideo.com,209.85.165.198
 windows.msn.com,210.71.227.107
 windows.msn.com,210.71.227.168
+www.bing.com,210.71.227.200
+www.bing.com,210.71.227.201
 comptia.zendesk.com,216.198.53.11
 ekr.zdassets.com,216.198.53.3
 comptia.zendesk.com,216.198.54.11
@@ -376,6 +381,7 @@ events.launchdarkly.com,3.223.167.178
 events.launchdarkly.com,3.224.142.181
 events.launchdarkly.com,3.225.166.233
 stats.credly.com,3.23.168.27
+launchdarkly.com,3.33.186.135
 match.adsrvr.org,3.33.220.150
 clientstream.launchdarkly.com,3.33.235.18
 connect.facebook.net,31.13.87.5

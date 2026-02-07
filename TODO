@@ -6,6 +6,10 @@
 - user confirmation before block ip
 - observe how white list dns resolve work (packet analysis)
 - "199.232.214.172"? # TODO : keep WHITE_MASTER remmain (now will be subtracted by exclusion)
+- launchdarkly
+比對黑名單跟dns catch
+- 存在 Mapping
+- 不存在
 
 #
 - monitor **any** tcp attempt

@@ -2,6 +2,10 @@
 `script/_inf_create_ip_white_list.py`
 檢查白名單
 
+比對黑名單跟dns catch
+- 存在 Mapping
+- 不存在
+
 # black list
 `script/_inf_create_ip_black_list.py``
 蒐集黑名單
