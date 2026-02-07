@@ -8,6 +8,7 @@
 - observe how white list dns resolve work (packet analysis)
 
 #
+- "Windows path string will break (\p, \m)", "XML attribute escaping is fragile without raw strings" ?
 - monitor **any** tcp attempt
 - folder path optimize?
 - dns catch constrcuted to assist with white-list
