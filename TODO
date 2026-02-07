@@ -1,7 +1,8 @@
 #
-- avoid accententally misconfused the `_inf_create_ip_white_list.py` and `_inf_create_ip_black_list.py`
+- simplewall cmd?
+- print colorful / optimize output 
+- avoid accententally misconfused the `_inf_create_ip_white_list.py` and `_inf_create_ip_black_list.py` (output profile?)
 - white_list_mannual or **Windows NCSI (Network Connectivity Status Indicator)** (ipconfig /displaydns)
-- print colorful output
 - print connection with white list (domain, reason)
 - user confirmation before block ip
 - observe how white list dns resolve work (packet analysis)
@@ -10,7 +11,10 @@
 比對黑名單跟dns catch
 - 存在 Mapping
 - 不存在
-
+- chrome.cloudflare-dns.com,1,162.159.61.3,140
+- edge.microsoft.com,1,150.171.27.11,29
+- www.bing.com,210.71.227.218
+- th.bing.com,,210.71.227.209,17
 #
 - monitor **any** tcp attempt
 - folder path optimize?
