@@ -1,5 +1,7 @@
 #
-- simplewall cmd?
+- rotate
+- exclude domain
+- exclu
 - print colorful / optimize output 
 - avoid accententally misconfused the `_inf_create_ip_white_list.py` and `_inf_create_ip_black_list.py` (output profile?)
 - white_list_mannual or **Windows NCSI (Network Connectivity Status Indicator)** (ipconfig /displaydns)
@@ -8,14 +10,25 @@
 - observe how white list dns resolve work (packet analysis)
 - "199.232.214.172"? # TODO : keep WHITE_MASTER remmain (now will be subtracted by exclusion)
 - launchdarkly
-比對黑名單跟dns catch
-- 存在 Mapping
-- 不存在
+- 比對黑名單跟dns catch
+  - 存在 Mapping
+  - 不存在
 - chrome.cloudflare-dns.com,1,162.159.61.3,140
 - edge.microsoft.com,1,150.171.27.11,29
 - www.bing.com,210.71.227.218
 - th.bing.com,,210.71.227.209,17
+- reason have to connect twice?
+
 #
+- simplewall cml?
+- debug : "PS C:\Users\sinceremony\Documents\GitHub\inf-create-ip-list\script> python .\_inf_create_ip_white_list.py
+Traceback (most recent call last):
+  File "C:\Users\sinceremony\Documents\GitHub\inf-create-ip-list\script\_inf_create_ip_white_list.py", line 201, in <module>
+    dns_master = update_dns_master()
+  File "C:\Users\sinceremony\Documents\GitHub\inf-create-ip-list\script\_inf_create_ip_white_list.py", line 95, in update_dns_master
+    key = (record.Entry.lower(), record.Data.lower())
+                                 ^^^^^^^^^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'lower'"
 - monitor **any** tcp attempt
 - folder path optimize?
 - dns catch constrcuted to assist with white-list
