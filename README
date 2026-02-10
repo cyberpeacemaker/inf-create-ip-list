@@ -1,3 +1,9 @@
+#
+- dns catch (get-dns) + (ipconfig) > dns-master
+- dns-master + white-mannual - white-exclude > white-master
+- connection > white-master
+
+
 # white list
 `script/_inf_create_ip_white_list.py`
 檢查白名單

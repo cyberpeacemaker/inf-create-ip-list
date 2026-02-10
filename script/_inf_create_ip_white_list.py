@@ -5,69 +5,15 @@ from pathlib import Path
 import xml.etree.ElementTree as ET
 
 PATH_DATA = Path(__file__).resolve().parent.parent / "data"
-PATH_DNS_MASTER = PATH_DATA / "dns-cache-master.csv"
-PATH_WHITE_MASTER = PATH_DATA / "ip-white-list-master.csv"
-PATH_WHITE_EXCLUSION = PATH_DATA / "ip-white-list-exclusion.csv"
-PATH_WHITE_MANNUAL = PATH_DATA / "ip-white-list-mannual.csv"
-PATH_BLACK_MASTER = PATH_DATA / "ip-black-list-master.txt"
-PATH_BLACK_MANNUAL = PATH_DATA / "ip-black-list-mannual.txt"
-XML_FILE = PATH_DATA / "profile-white.xml" 
+PATH_DNS_MASTER = PATH_DATA / "dns-master.csv"
+PATH_WHITE_MASTER = PATH_DATA / "ip-white-master.csv"
+PATH_WHITE_EXCLUSION = PATH_DATA / "ip-white-exclude.csv"
+PATH_WHITE_MANNUAL = PATH_DATA / "ip-white-mannual.csv"
+# PATH_BLACK_MASTER = PATH_DATA / "ip-black-master.txt"
+# PATH_BLACK_MANNUAL = PATH_DATA / "ip-black-mannual.txt"
+XML_FILE = PATH_DATA / "profile.xml" 
 GROUP_SIZE = 8
 USER_ITEM_NAME = "white"
-
-def create_simplewall_profile_white_list(white_master):
-
-    # Step 1: Read IPs from white_master
-    all_entries = sorted(white_master.keys())
-
-    # Step 2: Load existing XML
-    tree = ET.parse(XML_FILE)
-    root = tree.getroot()
-
-    # Step 3: Find or create <rules_custom>
-    rules_custom = root.find("rules_custom")
-    if rules_custom is None:
-        rules_custom = ET.SubElement(root, "rules_custom")
-
-    # Step 4: Remove old USER items
-    for item in list(rules_custom.findall("item")):
-        if item.attrib.get("name", "").startswith(f"{USER_ITEM_NAME}_"):
-            rules_custom.remove(item)
-
-    # Step 5: Add new items
-    for i in range(0, len(all_entries), GROUP_SIZE):
-        chunk = all_entries[i:i + GROUP_SIZE]
-        ET.SubElement(
-            rules_custom,
-            "item",
-            name=f"{USER_ITEM_NAME}_{i // GROUP_SIZE + 1}",
-            rule=";".join(chunk),
-            protocol="6",
-            apps=r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
-            is_enabled="true"
-        )
-
-    # Step 6: Pretty print
-    def indent(elem, level=0):
-        i = "\n" + level * "    "
-        if len(elem):
-            if not elem.text or not elem.text.strip():
-                elem.text = i + "    "
-            for child in elem:
-                indent(child, level + 1)
-            if not child.tail or not child.tail.strip():
-                child.tail = i
-        if level and (not elem.tail or not elem.tail.strip()):
-            elem.tail = i
-
-    indent(root)
-
-    # Step 7: Write file
-    tree.write(XML_FILE, encoding="utf-8", xml_declaration=True)
-
-    group_count = (len(all_entries) + GROUP_SIZE - 1) // GROUP_SIZE
-    print(f"Success! {len(all_entries)} IPs → {group_count} rules")
-    print(f"Output File: {XML_FILE}")
 
 def update_dns_master():
     # 1. Fetch current DNS Cache via WMI
@@ -193,17 +139,69 @@ def update_white_master(dns_master):
 
     return white_records
 
+def create_simplewall_profile_white_list(white_master):
 
+    # Step 1: Read IPs from white_master
+    all_entries = sorted(white_master.keys())
+
+    # Step 2: Load existing XML
+    tree = ET.parse(XML_FILE)
+    root = tree.getroot()
+
+    # Step 3: Find or create <rules_custom>
+    rules_custom = root.find("rules_custom")
+    if rules_custom is None:
+        rules_custom = ET.SubElement(root, "rules_custom")
+
+    # Step 4: Remove old USER items
+    for item in list(rules_custom.findall("item")):
+        if item.attrib.get("name", "").startswith(f"{USER_ITEM_NAME}_"):
+            rules_custom.remove(item)
+
+    # Step 5: Add new items
+    for i in range(0, len(all_entries), GROUP_SIZE):
+        chunk = all_entries[i:i + GROUP_SIZE]
+        ET.SubElement(
+            rules_custom,
+            "item",
+            name=f"{USER_ITEM_NAME}_{i // GROUP_SIZE + 1}",
+            rule=";".join(chunk),
+            protocol="6",
+            apps=r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+            is_enabled="true"
+        )
+
+    # Step 6: Pretty print
+    def indent(elem, level=0):
+        i = "\n" + level * "    "
+        if len(elem):
+            if not elem.text or not elem.text.strip():
+                elem.text = i + "    "
+            for child in elem:
+                indent(child, level + 1)
+            if not child.tail or not child.tail.strip():
+                child.tail = i
+        if level and (not elem.tail or not elem.tail.strip()):
+            elem.tail = i
+
+    indent(root)
+
+    # Step 7: Write file
+    tree.write(XML_FILE, encoding="utf-8", xml_declaration=True)
+
+    group_count = (len(all_entries) + GROUP_SIZE - 1) // GROUP_SIZE
+    print(f"Success! {len(all_entries)} IPs → {group_count} rules")
+    print(f"Output File: {XML_FILE}")
 
 
 if __name__ == "__main__":
-    # 1. update dns-catch-master with current dns cache 
+    # 1. update dns-master with current dns cache 
     dns_master = update_dns_master()
 
-    # (Optional)
-    # Mannualy update ip-white-list-exclusion
+    # 2. (Optional)
+    # Mannualy update ip-white-exclusion
 
-    # 2. update ip-white-list-master with [dns-catch-master - ip-white-list-exclusion]
+    # 3. update ip-white-master with [dns-catch-master - ip-white-list-exclusion]
     # TODO: [dns-catch-master - ip-white-list-exclusion + ip-white-list-mannual]
     white_master = update_white_master(dns_master)
 
