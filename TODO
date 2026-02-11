@@ -14,6 +14,7 @@
   - 存在 Mapping
   - 不存在
 - 02/09
+- IP:443 ?
 
 - reason have to connect twice?
 # domain
@@ -24,6 +25,7 @@
 - th.bing.com,,210.71.227.209,17
 - config.edge.skype.com
 - www.googletagmanager.com
+- default.exp-tas.com
 
 #
 - simplewall cml?

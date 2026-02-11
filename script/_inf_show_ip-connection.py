@@ -3,7 +3,7 @@ import csv
 from pathlib import Path
 
 PATH_DATA = Path(__file__).resolve().parent.parent / "data"
-PATH_WHITE_MASTER = PATH_DATA / "ip-white-list-master.csv"
+PATH_WHITE_MASTER = PATH_DATA / "ip-white-master.csv"
 
 # Hardcoded excludes that don't necessarily need to be in the CSV
 DEFAULT_EXCLUDE = {"0.0.0.0", "1.1.1.1", "8.8.8.8", "9.9.9.9", "127.0.0.1", "::1"}
