@@ -7,137 +7,13 @@ import xml.etree.ElementTree as ET
 PATH_DATA = Path(__file__).resolve().parent.parent / "data"
 PATH_DNS_MASTER = PATH_DATA / "dns-master.csv"
 PATH_WHITE_MASTER = PATH_DATA / "ip-white-master.csv"
-PATH_WHITE_EXCLUSION = PATH_DATA / "ip-white-exclude.csv"
+PATH_WHITE_EXCLUDE = PATH_DATA / "ip-white-exclude.csv"
 PATH_WHITE_MANNUAL = PATH_DATA / "ip-white-mannual.csv"
 # PATH_BLACK_MASTER = PATH_DATA / "ip-black-master.txt"
 # PATH_BLACK_MANNUAL = PATH_DATA / "ip-black-mannual.txt"
 XML_FILE = PATH_DATA / "profile.xml" 
 GROUP_SIZE = 8
 USER_ITEM_NAME = "white"
-
-def update_dns_master():
-    # 1. Fetch current DNS Cache via WMI
-    c = wmi.WMI(namespace="root\\StandardCimv2")
-    dns_records = c.query("SELECT * FROM MSFT_DNSClientCache")
-    
-    # 2. Use a Dictionary for Deduplication
-    # Key: (Entry, Data) -> Value: [Entry, Type, Data, TimeToLive]
-    master_records = {}
-
-    # Load existing data first (if file exists)
-    if PATH_DNS_MASTER.exists():
-        with PATH_DNS_MASTER.open("r", newline="", encoding="utf-8") as f:
-            reader = csv.reader(f)
-            next(reader, None)  # Skip header
-            for row in reader:
-                if len(row) >= 3:
-                    # Create a unique key using (Entry, Data)
-                    key = (row[0].lower(), row[2].lower())
-                    master_records[key] = row
-
-    # 3. Merge new data
-    new_count = 0
-    for record in dns_records:
-        key = (record.Entry.lower(), record.Data.lower())
-        if key not in master_records:
-            new_count += 1
-            print(f"{key}")
-        
-        # This will update the TTL to the most recent capture
-        master_records[key] = [record.Entry, record.Type, record.Data, record.TimeToLive]
-
-    # 4. Sort by Entry name
-    sorted_rows = sorted(master_records.values(), key=lambda x: x[0].lower())
-
-    # 5. Write back to the same file
-    with PATH_DNS_MASTER.open("w", newline="", encoding="utf-8") as f:
-        writer = csv.writer(f)
-        writer.writerow(["Entry", "RecordType", "Data", "TimeToLive"])
-        writer.writerows(sorted_rows)
-            
-    print(f"Added {new_count} new unique pairs. Total unique entries: {len(sorted_rows)}")
-    print(f"Output File: {PATH_DNS_MASTER}")
-    print("----------------------------------------------------")
-    return sorted_rows
-    
-def update_white_master(dns_master):
-    """
-    Build ip-white-list-master.csv from:
-      - dns-cache-master.csv (A records only)
-      - minus ip-white-list-exclusion.csv
-      - plus ip-white-list-mannual.csv (manual overrides)
-    Output: [Reason, IP]
-    """
-
-    # -----------------------------
-    # 1. Load exclusion IPs
-    # -----------------------------
-    excluded_ips = set()
-
-    if PATH_WHITE_EXCLUSION.exists():
-        with PATH_WHITE_EXCLUSION.open("r", newline="", encoding="utf-8") as f:
-            reader = csv.reader(f)
-            next(reader, None)
-            for row in reader:
-                if len(row) >= 2:
-                    excluded_ips.add(row[1].strip())
-
-    # -----------------------------
-    # 2. Build whitelist from DNS
-    # -----------------------------
-    white_records = {}
-
-    for row in dns_master:
-        if len(row) < 4:
-            continue
-
-        entry, record_type, data, _ttl = row
-
-        # Only A records
-        if str(record_type) != "1":
-            continue
-
-        ip = data.strip()
-
-        if ip in excluded_ips:
-            continue
-
-        # Deduplicate by IP (first DNS reason wins for now)
-        if ip not in white_records:
-            white_records[ip] = entry
-
-    # -----------------------------
-    # 3. Merge manual whitelist (OVERRIDE)
-    # -----------------------------
-    if PATH_WHITE_MANNUAL.exists():
-        with PATH_WHITE_MANNUAL.open("r", newline="", encoding="utf-8") as f:
-            reader = csv.reader(f)
-            next(reader, None)
-            for row in reader:
-                if len(row) >= 2:
-                    reason = row[0].strip()
-                    ip = row[1].strip()
-
-                    if ip in excluded_ips:
-                        continue
-
-                    # Manual always wins
-                    white_records[ip] = reason
-
-    # -----------------------------
-    # 4. Write master whitelist
-    # -----------------------------
-    with PATH_WHITE_MASTER.open("w", newline="", encoding="utf-8") as f:
-        writer = csv.writer(f)
-        writer.writerow(["Reason", "IP"])
-        for ip, reason in sorted(white_records.items(), key=lambda x: x[0]):
-            writer.writerow([reason, ip])
-
-    print(f"White list entries: {len(white_records)}")
-    print(f"Output File: {PATH_WHITE_MASTER}")
-    print("----------------------------------------------------")
-
-    return white_records
 
 def create_simplewall_profile_white_list(white_master):
 
@@ -161,13 +37,18 @@ def create_simplewall_profile_white_list(white_master):
     # Step 5: Add new items
     for i in range(0, len(all_entries), GROUP_SIZE):
         chunk = all_entries[i:i + GROUP_SIZE]
+        
+        # Format each entry in the chunk to include the port
+        formatted_rule = ";".join([f"{entry}:443" for entry in chunk])
+        
         ET.SubElement(
             rules_custom,
             "item",
             name=f"{USER_ITEM_NAME}_{i // GROUP_SIZE + 1}",
-            rule=";".join(chunk),
+            rule=formatted_rule,
             protocol="6",
-            apps=r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+            # apps=r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+            apps=r"C:\Program Files\Google\Chrome\Application\chrome.exe",
             is_enabled="true"
         )
 
@@ -193,13 +74,143 @@ def create_simplewall_profile_white_list(white_master):
     print(f"Success! {len(all_entries)} IPs → {group_count} rules")
     print(f"Output File: {XML_FILE}")
 
+def update_white_master(dns_master):
+    """
+    Build ip-white-list-master.csv from:
+      - dns-cache-master.csv (A records only)
+      - minus ip-white-list-exclusion.csv
+      - plus ip-white-list-mannual.csv (manual overrides)
+    Output: [Reason, IP]
+    """
+
+    # -----------------------------
+    # 1. Load exclusion IPs
+    # -----------------------------
+    excluded_ips = set()
+
+    if PATH_WHITE_EXCLUDE.exists():
+        with PATH_WHITE_EXCLUDE.open("r", newline="", encoding="utf-8") as f:
+            reader = csv.reader(f)
+            next(reader, None)
+            for row in reader:
+                if len(row) >= 2:
+                    excluded_ips.add(row[1].strip())
+
+    # -----------------------------
+    # 2. Build whitelist from DNS
+    # -----------------------------
+    white_records = {}
+
+    for row in dns_master:
+        # TODO: is this check necessary?
+        if len(row) < 4:
+            continue
+
+        entry, record_type, data, _ttl = row
+
+        # Only A records
+        if str(record_type) != "1":
+            continue
+
+        ip = data.strip()
+
+        if ip in excluded_ips:
+            continue
+
+        # Deduplicate by IP (first DNS reason wins for now)
+        # TODO: Detect same IP reason
+        if ip not in white_records:
+            white_records[ip] = entry
+
+    # -----------------------------
+    # 3. Merge manual whitelist (OVERRIDE)
+    # -----------------------------
+    if PATH_WHITE_MANNUAL.exists():
+        with PATH_WHITE_MANNUAL.open("r", newline="", encoding="utf-8") as f:
+            reader = csv.reader(f)
+            next(reader, None)
+            for row in reader:
+                if len(row) >= 2:
+                    reason = row[0].strip()
+                    ip = row[1].strip()
+
+                    if ip in excluded_ips:
+                        continue
+
+                    # Manual always wins
+                    white_records[ip] = reason
+
+    # -----------------------------
+    # 4. Write master whitelist
+    # -----------------------------
+    # TODO: create one if no existed file
+    with PATH_WHITE_MASTER.open("w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        writer.writerow(["Reason", "IP"])
+        for ip, reason in sorted(white_records.items(), key=lambda x: x[0]):
+            writer.writerow([reason, ip])
+
+    print(f"White list entries: {len(white_records)}")
+    print(f"Output File: {PATH_WHITE_MASTER}")
+    print("----------------------------------------------------")
+
+    return white_records
+    
+def update_dns_master():
+    # 1. Fetch current DNS Cache via WMI
+    c = wmi.WMI(namespace="root\\StandardCimv2")
+    dns_records = c.query("SELECT * FROM MSFT_DNSClientCache")
+    
+    # 2. Use a Dictionary for Deduplication
+    # Key: (Entry, Data) -> Value: [Entry, Type, Data, TimeToLive]
+    master_records = {}
+
+    # Load existing data first (if file exists)
+    if PATH_DNS_MASTER.exists():
+        with PATH_DNS_MASTER.open("r", newline="", encoding="utf-8") as f:
+            reader = csv.reader(f)
+            next(reader, None)  # Skip header
+            for row in reader:
+                if len(row) >= 3:
+                    # Create a unique key using (Entry, Data)
+                    key = (row[0].lower(), row[2].lower())
+                    master_records[key] = row
+
+    # 3. Merge new data
+    new_count = 0
+    for record in dns_records:
+        # TODO:
+        # key = (record.Entry.lower(), record.Data.lower())
+        key = (record.Entry, record.Data)
+        if key not in master_records:
+            new_count += 1
+            print(f"{key}")
+        
+        # This will update the TTL to the most recent capture
+        master_records[key] = [record.Entry, record.Type, record.Data, record.TimeToLive]
+
+    # 4. Sort by Entry name
+    # sorted_rows = sorted(master_records.values(), key=lambda x: x[0].lower())
+    # TODO: deal with numerical
+    sorted_rows = sorted(master_records.values(), key=lambda x: x[0])
+
+    # 5. Write back to the same file
+    with PATH_DNS_MASTER.open("w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        writer.writerow(["Entry", "RecordType", "Data", "TimeToLive"])
+        writer.writerows(sorted_rows)
+            
+    print(f"Added {new_count} new unique pairs. Total unique entries: {len(sorted_rows)}")
+    print(f"Output File: {PATH_DNS_MASTER}")
+    print("----------------------------------------------------")
+    return sorted_rows
 
 if __name__ == "__main__":
     # 1. update dns-master with current dns cache 
     dns_master = update_dns_master()
 
     # 2. (Optional)
-    # Mannualy update ip-white-exclusion
+    # Mannualy update ip-exclude.csv
 
     # 3. update ip-white-master with [dns-catch-master - ip-white-list-exclusion]
     # TODO: [dns-catch-master - ip-white-list-exclusion + ip-white-list-mannual]

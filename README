@@ -1,35 +1,22 @@
-#
-- dns catch (get-dns) + (ipconfig) > dns-master
+# Process
+- dns catch (get-dns) + (ipconfig) > dns-master + dns-latest
 - dns-master + white-mannual - white-exclude > white-master
+- white > profile
+
+#
 - connection > white-master
 
-
-# white list
-`script/_inf_create_ip_white_list.py`
-檢查白名單
-
-比對黑名單跟dns catch
-- 存在 Mapping
-- 不存在
-
-# black list
-`script/_inf_create_ip_black_list.py``
-蒐集黑名單
-
-#  worth futher investigation
-104.26.12.38
-142.250.204.35
-Xiaozhiyun+L.L.C
-172.67.70.74
-23.248.249.10
-
-20.99.186.246 Lucky Mouse APT27
-
 #
-23.100.109.78
-
-# valid domain but suspecious?
-142.250.196.195
->>> Added to Blacklist: 142.250.66.91
->>> Added to Blacklist: 142.250.66.67
-203.69.138
+- profile-baseline-02-13
+    - Services: apps without internet access (269/269)
+    - UWP apps: apps without internet access (106/106)
+    - Blocklist
+        - Enabled (166/1496)
+        - Disabled (1330/1496)
+    - System rule
+        - Enabled: DHCP
+    - User rule
+        - doh:svchost.exe
+        - tcp443:git, line
+        - white:edge
+        - http:winget
