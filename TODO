@@ -1,4 +1,8 @@
 #
+- dns rotation for chrome
+- Windows telemetry
+- malwarebytes
+- extract distinguished domain name in dns-cache
 - dns-latest
 - exclude or exclusion
 - exclude domain
