@@ -1,6 +1,6 @@
 # beacon, tracker, adware, pup
 -  Microsoft
-    - c.msn.com: tracking and analytics on MSN portals
+    - c.msn.com: tracking and analytics on MSN portals (**botnet**)
     - r.bing.com: Click Tracker. the "r" stands for **Redirect**. can be malicious used.
     - bat.bing.com: the most "active" tracker. it follows your session on a third-party website. **Bing Ads Tracking**
     - browser.events.data.msn.com: uploading data. telemetry and analytics endpoint used primarily by Microsoft Edge and the Windows shell.    
@@ -31,13 +31,3 @@
     - recaptcha.net: legitimate Google service used to distinguish human users.
     - jnn-pa.googleapis.com: Job Notification Network (JNN). It is a high-efficiency background signaling channel used by Google services.
 
-# Bing/MSN
-1. c.msn.com: You are reading news on MSN; it tracks what you're interested in.
-2. r.bing.com: You search for a product on Bing and click an ad; this domain handles the "bounce" to the store.
-3. bat.bing.com: You are now on the store's website; this domain watches to see if you actually buy anything.
-
-
-# TODO
-config.edge.skype.com: Chat and Call in Edge
-ntp.msn.com: New Tab Page images and layout
-- 02-13 dns cache

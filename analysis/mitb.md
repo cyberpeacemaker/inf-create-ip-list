@@ -290,3 +290,8 @@ This is the "DLL tampering" scenario you asked about. This isn't technically "Ma
 In your specific case of being redirected to Bing, the most likely culprit is **DNS/Search Engine Hijacking** or a **Malicious Extension**. These don't usually require a "hard" MITM; they just change the destination address in your browser's configuration.
 
 **Would you like me to help you check if any "untrusted" certificates have been added to your system's Root Store?**
+
+---
+
+# Malware, Browser Hijackers
+You might see some old forum posts calling this a "virus." This is usually because Browser Hijackers (small pieces of junkware) often force your browser to use Bing and trigger these tracking beacons constantly. If your search engine keeps switching to Bing against your will, the hijacker is the virus, not bat.bing.com itself.

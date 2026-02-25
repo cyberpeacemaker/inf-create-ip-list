@@ -1,5 +1,18 @@
 #
+- analysis
+  - ip/README
+  - malicious ip
+  - duplicated ip
+  - white-exclude + black-mannual
 - dns rotation for chrome
+- check before adding to whitelist
+
+- domain check
+  - config.edge.skype.com: Chat and Call in Edge
+  - ntp.msn.com: New Tab Page images and layout
+  - 02-13 dns cache
+
+- ai: browser hijacking > mitb
 - Windows telemetry
 - malwarebytes
 - extract distinguished domain name in dns-cache
@@ -33,6 +46,9 @@
 # black list
 `script/_inf_create_ip_black_list.py``
 蒐集黑名單
+
+# simplewall spy
+比對
 
 #  worth futher investigation
 104.26.12.38

@@ -1,3 +1,4 @@
+# File to VirusTotal
 That is a classic "Red Flag" scenario. When the automated engines say a file is clean but the human comments say it’s a RAT (Remote Access Trojan), you have to tread very carefully.
 
 Here is how to interpret that discrepancy and what you should do next.
@@ -42,7 +43,7 @@ Run an Offline Scan: Use Microsoft Defender Offline (found in Windows Security >
 
 Would you like me to check that specific hash against a database of known-good Microsoft system files for you?
 
-#
+# Example
 Based on the screenshot you provided, my alarm bells are ringing quite loudly. While the file claims to be msedge.exe, the metadata tells a much more suspicious story.
 
 Here is why you should be highly concerned:
